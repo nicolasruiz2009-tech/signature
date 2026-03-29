@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Générateur de Signatures — Mairie de Précy-sur-Oise</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #f0f4fa 0%, #e8eef8 100%);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 28px 16px;
+      color: #2d3748;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 28px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #1a5ca8; color: #fff; padding: 9px 22px;
+      border-radius: 50px; font-size: 13px; font-weight: 600;
+      letter-spacing: 0.5px; margin-bottom: 14px;
+    }
+    h1 { font-size: 23px; font-weight: 700; color: #0d1f3c; margin-bottom: 6px; }
+    .subtitle { color: #5a6a7e; font-size: 13px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: #fff; border-radius: 12px; padding: 22px;
+      box-shadow: 0 2px 16px rgba(26,92,168,0.08);
+    }
+    .right-col .card + .card { margin-top: 16px; }
+
+    .card-title {
+      font-size: 14px; font-weight: 700; color: #0d1f3c;
+      margin-bottom: 18px; padding-bottom: 10px;
+      border-bottom: 2px solid #eef1f8;
+    }
+    label.field-label {
+      display: block; font-size: 11px; font-weight: 700; color: #4a6080;
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px;
+    }
+    input[type=text], select {
+      width: 100%; padding: 8px 10px; border-radius: 6px;
+      border: 1.5px solid #dde4f0; font-size: 13px; color: #2d3748;
+      outline: none; background: #fafcff; font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    input[type=text]:focus, select:focus { border-color: #1a5ca8; }
+    input.locked {
+      background: #f0f3f8; color: #7a8a9e; cursor: not-allowed; border-color: #e2e8f0;
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-top: 11px; }
+    .email-input-wrap {
+      display: flex; align-items: center;
+      border: 1.5px solid #dde4f0; border-radius: 6px;
+      background: #fafcff; overflow: hidden; transition: border-color 0.2s;
+    }
+    .email-input-wrap:focus-within { border-color: #1a5ca8; }
+    .email-input-wrap input {
+      border: none; border-radius: 0; flex: 1;
+      background: transparent; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    .email-input-wrap input:focus { outline: none; }
+    .email-suffix {
+      padding: 8px 10px 8px 2px; font-size: 13px;
+      color: #1a5ca8; font-weight: 600; white-space: nowrap; background: transparent;
+    }
+
+    .preview-wrap {
+      background: #f7f9fc; border-radius: 8px; padding: 16px;
+      border: 1px solid #e2e8f0; overflow-x: auto;
+    }
+    .email-meta { font-size: 11px; color: #9aa5b4; margin-bottom: 8px; font-family: monospace; line-height: 1.7; }
+    .email-body {
+      font-size: 12px; color: #4a6080; margin-bottom: 16px;
+      border-bottom: 1px solid #e8edf5; padding-bottom: 12px; line-height: 1.7;
+    }
+
+    #copy-btn {
+      width: 100%; padding: 11px; border-radius: 8px;
+      background: #1a5ca8; color: #fff; border: none;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: background 0.3s; font-family: inherit;
+    }
+    #copy-btn:hover { background: #15498a; }
+    #copy-btn.copied { background: #16a34a; }
+    .copy-desc { font-size: 12px; color: #5a6a7e; margin-bottom: 12px; line-height: 1.6; }
+    .copy-hint { font-size: 11px; color: #9aa5b4; margin-top: 8px; text-align: center; }
+    .footer { text-align: center; margin-top: 16px; font-size: 11px; color: #a0aec0; }
+
+    @media (max-width: 780px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="badge">Mairie de Precy-sur-Oise</div>
+    <h1>Generateur de Signatures Email</h1>
+    <p class="subtitle">Creez une signature professionnelle et uniforme pour toute l'equipe municipale</p>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- Colonne gauche : formulaire -->
+    <div class="card">
+      <div class="card-title">Informations</div>
+
+      <div class="field-row">
+        <div>
+          <label class="field-label" for="prenom">Prenom</label>
+          <input type="text" id="prenom" value="" placeholder="Prenom" />
+        </div>
+        <div>
+          <label class="field-label" for="nom">Nom</label>
+          <input type="text" id="nom" value="" placeholder="NOM" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="titre">Titre / Fonction</label>
+        <input type="text" id="titre" value="" placeholder="Ex : Adjoint au Maire..." />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="delegation">Delegation</label>
+        <select id="delegation">
+          <option value="" selected>-- Aucune delegation --</option>
+          <option>Gestion financiere et fonctionnement administratif</option>
+          <option>Enfance, jeunesse, bien vieillir et offre de sante</option>
+          <option>Urbanisme et amenagement du village</option>
+          <option>Vitalite locale, animations et associations</option>
+          <option>Travaux, entretien et proprete</option>
+          <option value="_autre_">Autre (champ libre)</option>
+        </select>
+        <input type="text" id="delegation-libre" placeholder="Saisissez votre delegation..."
+          style="margin-top:6px;display:none;" />
+      </div>
+
+      <div class="field">
+        <label class="field-label">Adresse</label>
+        <input type="text" class="locked" value="49 bis Rue Charles de Gaulle, 60460 Precy-sur-Oise" readonly />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="telephone">Telephone</label>
+        <input type="text" id="telephone" value="" placeholder="Ex : 03 44 27 30 10" />
+      </div>
+
+      <div class="field">
+        <label class="field-label">Email</label>
+        <div class="email-input-wrap">
+          <input type="text" id="email-local" value="" placeholder="prenom.nom" />
+          <span class="email-suffix">@precy.fr</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Site internet</label>
+        <input type="text" class="locked" value="precy.fr" readonly />
+      </div>
+    </div>
+
+    <!-- Colonne droite : previsualisation + copier -->
+    <div class="right-col">
+      <div class="card">
+        <div class="card-title">Previsualisation</div>
+        <div class="preview-wrap">
+          <div class="email-meta" id="email-meta"></div>
+          <div class="email-body">
+            Bonjour,<br><br>
+            Veuillez trouver ci-dessous notre reponse concernant votre demande.<br>
+            Nous restons a votre disposition pour tout renseignement complementaire.<br><br>
+            Cordialement,
+          </div>
+          <div id="signature-preview"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Utiliser la signature</div>
+        <p class="copy-desc">Cliquez sur "Copier" puis collez dans les parametres de signature de votre client mail (Outlook, Gmail, etc.).</p>
+        <button id="copy-btn">Copier la signature</button>
+        <p class="copy-hint">La signature est copiee avec sa mise en forme HTML</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">Mairie de Precy-sur-Oise -- Outil interne de generation de signatures email</div>
+</div>
+
+<script>
+const ADRESSE_FIXE = "49 bis Rue Charles de Gaulle, 60460 Pr\u00e9cy-sur-Oise";
+const SITE_URL = "https://precy.fr/";
+
+function capitalizeFirst(str) {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function getData() {
+  const selDel = document.getElementById("delegation");
+  const delegation = selDel.value === "_autre_"
+    ? document.getElementById("delegation-libre").value
+    : selDel.value;
+  return {
+    prenom: capitalizeFirst(document.getElementById("prenom").value),
+    nom: document.getElementById("nom").value.toUpperCase(),
+    titre: document.getElementById("titre").value,
+    delegation,
+    adresse: ADRESSE_FIXE,
+    telephone: document.getElementById("telephone").value,
+    email: document.getElementById("email-local").value + "@precy.fr",
+  };
+}
+
+function buildSignature(d) {
+  const telRaw = d.telephone.replace(/\s/g, "");
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#333;max-width:460px;background:#fff;padding:10px 0;border-top:2px solid #1a5ca8;">
+  <div style="font-weight:bold;font-size:14px;color:#0d1f3c;">${d.prenom} ${d.nom}</div>
+  <div style="color:#1a5ca8;font-size:12px;margin:2px 0;">${d.titre}</div>
+  ${d.delegation ? `<div style="color:#555;font-size:11px;font-style:italic;">${d.delegation}</div>` : ""}
+  <div style="height:8px;"></div>
+  <div style="color:#333;font-weight:600;font-size:11px;">Mairie de Pr\u00e9cy-sur-Oise</div>
+  <div style="color:#666;font-size:11px;white-space:nowrap;">${d.adresse}</div>
+  <div style="height:6px;"></div>
+  ${d.telephone ? `<div style="font-size:11px;color:#333;">T\u00e9l. : <a href="tel:${telRaw}" style="color:#1a5ca8;text-decoration:none;">${d.telephone}</a></div>` : ""}
+  ${d.email && d.email !== "@precy.fr" ? `<div style="font-size:11px;"><a href="mailto:${d.email}" style="color:#1a5ca8;">${d.email}</a></div>` : ""}
+  <div style="font-size:11px;"><a href="${SITE_URL}" style="color:#1a5ca8;text-decoration:none;">Site de Pr\u00e9cy-sur-Oise</a></div>
+</div>`;
+}
+
+function render() {
+  const d = getData();
+  document.getElementById("email-meta").innerHTML =
+    `De : ${d.email}<br>\u00c0 : destinataire@exemple.fr<br>Objet : R\u00e9ponse \u00e0 votre demande`;
+  document.getElementById("signature-preview").innerHTML = buildSignature(d);
+}
+
+// Delegation "Autre" toggle
+document.getElementById("delegation").addEventListener("change", function() {
+  document.getElementById("delegation-libre").style.display =
+    this.value === "_autre_" ? "block" : "none";
+  render();
+});
+document.getElementById("delegation-libre").addEventListener("input", render);
+
+// Auto-capitalize prenom
+document.getElementById("prenom").addEventListener("input", function() {
+  const pos = this.selectionStart;
+  this.value = capitalizeFirst(this.value);
+  this.setSelectionRange(pos, pos);
+  render();
+});
+
+// Auto-uppercase nom
+document.getElementById("nom").addEventListener("input", function() {
+  const pos = this.selectionStart;
+  this.value = this.value.toUpperCase();
+  this.setSelectionRange(pos, pos);
+  render();
+});
+
+// Bind all inputs for live preview
+document.querySelectorAll("input:not(.locked), select").forEach(function(el) {
+  el.addEventListener("input", render);
+  el.addEventListener("change", render);
+});
+
+// Copy button
+document.getElementById("copy-btn").addEventListener("click", function() {
+  const sigEl = document.getElementById("signature-preview");
+  const sigHtml = sigEl.innerHTML;
+
+  // Use Clipboard API with HTML support
+  if (navigator.clipboard && window.ClipboardItem) {
+    const blob = new Blob([sigHtml], { type: "text/html" });
+    const item = new ClipboardItem({ "text/html": blob });
+    navigator.clipboard.write([item]).then(function() {
+      showCopied();
+    }).catch(function() {
+      fallbackCopy(sigEl);
+    });
+  } else {
+    fallbackCopy(sigEl);
+  }
+});
+
+function fallbackCopy(el) {
+  const range = document.createRange();
+  range.selectNode(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try {
+    document.execCommand("copy");
+    sel.removeAllRanges();
+    showCopied();
+  } catch(e) {
+    alert("Copie non support\u00e9e \u2014 s\u00e9lectionnez manuellement la signature.");
+  }
+}
+
+function showCopied() {
+  const btn = document.getElementById("copy-btn");
+  btn.textContent = "Copi\u00e9 !";
+  btn.classList.add("copied");
+  setTimeout(function() {
+    btn.textContent = "Copier la signature";
+    btn.classList.remove("copied");
+  }, 2500);
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
